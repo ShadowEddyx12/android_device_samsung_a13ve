@@ -1,0 +1,24 @@
+# Device release information
+ro.display.series=Samsung Galaxy A13
+ro.product.model=SM-A137F
+ro.product.device=a13ve
+
+# Dynamic Partitions
+ro.boot.dynamic_partitions=true
+
+# Platform / Board
+ro.product.board=mt6768
+ro.board.platform=mt6768
+
+# USB and MTP Configuration
+persist.sys.usb.config=mtp,adb
+sys.usb.configfs=1
+sys.usb.controller=musb-hdrc
+
+# Encryption properties
+ro.crypto.volume.filenames_mode=aes-256-cts
+ro.crypto.allow_encrypt_override=true
+ro.crypto.volume.options=::v2
+
+# Disable Rescue Party
+persist.sys.disable_rescue=true

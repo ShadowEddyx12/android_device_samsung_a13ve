@@ -1,0 +1,22 @@
+# Android fstab file for Samsung Galaxy A13 (SM-A137F / a13ve)
+# <src>                                         <mnt_point>  <type>  <mnt_flags and options>                     <fs_mgr_flags>
+
+# Dynamic Partitions (Super)
+system                                          /system      f2fs    ro                                          wait,logical,first_stage_mount
+system                                          /system      ext4    ro                                          wait,logical,first_stage_mount
+system                                          /system      erofs   ro                                          wait,logical,first_stage_mount
+vendor                                          /vendor      f2fs    ro                                          wait,logical,first_stage_mount
+vendor                                          /vendor      ext4    ro                                          wait,logical,first_stage_mount
+product                                         /product     f2fs    ro                                          wait,logical,first_stage_mount
+product                                         /product     ext4    ro                                          wait,logical,first_stage_mount
+odm                                             /odm         f2fs    ro                                          wait,logical,first_stage_mount
+odm                                             /odm         ext4    ro                                          wait,logical,first_stage_mount
+
+# Metadata & Userdata
+/dev/block/by-name/md_udc                       /metadata    ext4    noatime,nosuid,nodev,discard,sync           wait,check,formattable,first_stage_mount
+/dev/block/by-name/userdata                     /data        f2fs    noatime,nosuid,nodev,discard                wait,check,formattable,latemount
+/dev/block/by-name/userdata                     /data        ext4    noatime,nosuid,nodev,discard                wait,check,formattable,latemount
+/dev/block/by-name/misc                         /misc        emmc    defaults                                    defaults
+/dev/block/by-name/cache                        /cache       ext4    noatime,nosuid,nodev,discard                wait,check,formattable
+
+# Removable Storage is managed by twrp.flags (/external_sd and /usb_otg)

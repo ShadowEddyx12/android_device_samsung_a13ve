@@ -1,0 +1,73 @@
+#
+# Custom recovery init script for Samsung Galaxy A13 (MT6768/MT6769 / a13ve)
+#
+
+on init
+    # Unlink legacy efs symlink and create mount directories
+    rm /efs
+    mkdir /efs 0771 system system
+    mkdir /sec_efs 0771 system system
+    mkdir /external_sd 0777 root root
+    mkdir /usb_otg 0777 root root
+    setprop sys.usb.configfs 1
+    setprop sys.usb.controller "musb-hdrc"
+    start health-hal-2-1
+
+    # Permessi e configurazione script fix touch
+    chmod 0755 /system/bin/fix_touch.sh
+    chmod 0755 /sbin/fix_touch.sh
+    chmod 0755 /sbin/tsp_touch_fix.sh
+
+on boot
+    setprop ro.boot.vbmeta.avb_version 1.1
+    setprop ro.boot.avb_version 1.1
+    # Avvia fix automatico touch panel
+    start fix_touch
+
+on fs
+    # Symlink param partition for Samsung boot reason handling
+    symlink /dev/block/by-name/param /dev/block/param
+    chown root system /dev/block/param
+    chmod 0666 /dev/block/param
+
+    # Permessi storage rimovibile e nodi MediaTek
+    chmod 0660 /dev/block/mmcblk1
+    chmod 0660 /dev/block/mmcblk1p1
+    chmod 0660 /dev/block/sda
+    chmod 0660 /dev/block/sda1
+
+on post-fs
+    # Support boot region mappings for eMMC / UFS
+    wait /dev/block/mmcblk0boot0 2
+    symlink /dev/block/sda /dev/block/mmcblk0boot0
+    symlink /dev/block/sdb /dev/block/mmcblk0boot1
+    symlink /dev/block/mmcblk0boot0 /dev/block/platform/bootdevice/by-name/preloader_a
+    symlink /dev/block/mmcblk0boot1 /dev/block/platform/bootdevice/by-name/preloader_b
+
+    symlink /dev/block/platform/bootdevice/by-name/preloader_a /dev/block/platform/bootdevice/by-name/preloader_emmc_a
+    symlink /dev/block/platform/bootdevice/by-name/preloader_b /dev/block/platform/bootdevice/by-name/preloader_emmc_b
+    symlink /dev/block/platform/bootdevice/by-name/preloader_a /dev/block/platform/bootdevice/by-name/preloader_ufs_a
+    symlink /dev/block/platform/bootdevice/by-name/preloader_b /dev/block/platform/bootdevice/by-name/preloader_ufs_b
+
+    symlink /dev/block/platform/bootdevice/by-name/preloader_a /dev/block/by-name/preloader_emmc_a
+    symlink /dev/block/platform/bootdevice/by-name/preloader_b /dev/block/by-name/preloader_emmc_b
+    symlink /dev/block/platform/bootdevice/by-name/preloader_a /dev/block/by-name/preloader_ufs_a
+    symlink /dev/block/platform/bootdevice/by-name/preloader_b /dev/block/by-name/preloader_ufs_b
+
+    exec u:r:update_engine:s0 root root -- /system/bin/mtk_plpath_utils
+
+    export ANDROID_ROOT /system_root
+
+service fix_touch /system/bin/fix_touch.sh
+    class main
+    user root
+    group root
+    disabled
+    seclabel u:r:recovery:s0
+
+service tsp_touch_fix /sbin/tsp_touch_fix.sh
+    class main
+    user root
+    group root
+    disabled
+    seclabel u:r:recovery:s0

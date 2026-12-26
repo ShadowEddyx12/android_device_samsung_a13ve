@@ -1,0 +1,10 @@
+#!/system/bin/sh
+# Wrapper: TWRP invokes `/system/bin/exfat-fuse -o ... <dev> <mnt>`
+# Samsung MT6768/MT6769T kernel natively supports exFAT via `sdfat`.
+DEV=""
+MNT=""
+for arg in "$@"; do
+    DEV="$MNT"
+    MNT="$arg"
+done
+exec /system/bin/mount -t sdfat -o rw,nosuid,nodev,noatime "$DEV" "$MNT"
